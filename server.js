@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 const MAX_SOURCE_SIZE = 500 * 1024 * 1024;
 const MIN_CLIP_DURATION = 5;
 const MAX_CLIP_DURATION = 600; // Up to 10 minutes
@@ -40,6 +40,11 @@ try {
 app.use(express.static('public'));
 app.use('/outputs', express.static(OUTPUT_DIR));
 app.use(express.json({ limit: '10kb' }));
+
+// Health check for container platforms (Railway / Render / Fly.io)
+app.get('/health', (req, res) => {
+  res.status(200).json({ ok: true });
+});
 
 // In-Memory Job Management for Live Progress & Multi-Stage Status
 const MAX_CONCURRENT_RENDERS = 2;

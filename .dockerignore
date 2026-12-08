@@ -1,0 +1,6 @@
+node_modules
+uploads
+outputs
+.git
+CHANGELOG.md
+*.log
