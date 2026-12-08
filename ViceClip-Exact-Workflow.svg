@@ -1,0 +1,279 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1780" width="960" height="1780" style="background:#0c0e0c; font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0e110e"/>
+      <stop offset="100%" stop-color="#080908"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#879b4d"/>
+    </marker>
+    <marker id="arrowLime" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d3f36b"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f38eac"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#52c480"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="1780" fill="url(#bgGrad)"/>
+
+  <!-- TITLE -->
+  <g transform="translate(60, 40)">
+    <text x="0" y="0" font-size="24" font-weight="800" fill="#f3f4ee" letter-spacing="-0.5">ViceClip Workflow Implementation</text>
+    <text x="0" y="24" font-size="13" fill="#879b4d" font-weight="600">Complete end-to-end flowchart from user input to final delivery</text>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- SUBGRAPH 1: DUAL INGESTION LAYER -->
+  <!-- ========================================== -->
+  <g transform="translate(60, 90)">
+    <rect width="840" height="290" rx="14" fill="#131711" stroke="#35402a" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <rect x="20" y="-12" width="220" height="24" rx="6" fill="#1d2417" stroke="#879b4d" stroke-width="1"/>
+    <text x="32" y="4" font-size="11" font-weight="700" fill="#d3f36b" letter-spacing="0.5">1. DUAL INGESTION LAYER</text>
+
+    <!-- Node A: User Input (Rectangle) -->
+    <g transform="translate(280, 25)" filter="url(#shadow)">
+      <rect width="280" height="60" rx="10" fill="#1e2417" stroke="#879b4d" stroke-width="2"/>
+      <text x="140" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">User Input</text>
+      <text x="140" y="46" text-anchor="middle" font-size="12" fill="#a4ab9b">(File Upload or Video Link)</text>
+    </g>
+
+    <!-- Node B: Decision Diamond (Input Type?) -->
+    <g transform="translate(420, 115)">
+      <polygon points="0,-25 60,0 0,25 -60,0" fill="#1e2417" stroke="#879b4d" stroke-width="2"/>
+      <text x="0" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#d3f36b">Input Type?</text>
+    </g>
+
+    <!-- Node C: Local Upload -->
+    <g transform="translate(30, 180)" filter="url(#shadow)">
+      <rect width="340" height="75" rx="8" fill="#1e2417" stroke="#879b4d" stroke-width="2"/>
+      <text x="170" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Local Upload (Multer)</text>
+      <text x="170" y="48" text-anchor="middle" font-size="11" fill="#abb2a3">500 MB Max · UUID naming</text>
+      <text x="170" y="64" text-anchor="middle" font-size="10" fill="#757e6d">Buffered directly to /uploads/&lt;uuid&gt;.mp4</text>
+    </g>
+
+    <!-- Node D: Video URL -->
+    <g transform="translate(470, 180)" filter="url(#shadow)">
+      <rect width="340" height="75" rx="8" fill="#1e2417" stroke="#879b4d" stroke-width="2"/>
+      <text x="170" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Video URL</text>
+      <text x="170" y="48" text-anchor="middle" font-size="11" fill="#abb2a3">YouTube / Twitch / Kick</text>
+      <text x="170" y="64" text-anchor="middle" font-size="10" fill="#757e6d">Strict HTTPS &amp; Host Whitelisting</text>
+    </g>
+
+    <!-- Internal Connectors -->
+    <line x1="420" y1="85" x2="420" y2="90" stroke="#879b4d" stroke-width="2" marker-end="url(#arrow)"/>
+    <!-- To C (File) -->
+    <path d="M 360 115 L 200 115 L 200 180" fill="none" stroke="#879b4d" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="235" y="103" width="38" height="18" rx="4" fill="#131711"/>
+    <text x="254" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#d3f36b">File</text>
+    <!-- To D (Link) -->
+    <path d="M 480 115 L 640 115 L 640 180" fill="none" stroke="#879b4d" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="545" y="103" width="38" height="18" rx="4" fill="#131711"/>
+    <text x="564" y="116" text-anchor="middle" font-size="10" font-weight="700" fill="#d3f36b">Link</text>
+  </g>
+
+  <!-- ========================================== -->
+  <!-- SUBGRAPH 2: AI HYPE ANALYSIS -->
+  <!-- ========================================== -->
+  <g transform="translate(60, 420)">
+    <rect width="840" height="390" rx="14" fill="#151d12" stroke="#485c2b" stroke-width="1.8"/>
+    <rect x="20" y="-12" width="200" height="24" rx="6" fill="#253517" stroke="#d3f36b" stroke-width="1"/>
+    <text x="32" y="4" font-size="11" font-weight="700" fill="#d3f36b" letter-spacing="0.5">2. AI HYPE ANALYSIS</text>
+
+    <!-- Node E: Decision Diamond (Auto-Highlight?) -->
+    <g transform="translate(420, 40)">
+      <polygon points="0,-25 75,0 0,25 -75,0" fill="#2a3319" stroke="#d3f36b" stroke-width="2"/>
+      <text x="0" y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#d3f36b">Auto-Highlight?</text>
+    </g>
+
+    <!-- Node F: Audio-First Fetch -->
+    <g transform="translate(50, 100)" filter="url(#shadow)">
+      <rect width="340" height="55" rx="8" fill="#2a3319" stroke="#d3f36b" stroke-width="2"/>
+      <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Audio-First Fetch</text>
+      <text x="170" y="42" text-anchor="middle" font-size="11" fill="#c3cca6">yt-dlp: worstaudio track only (~10-30 MB)</text>
+    </g>
+
+    <!-- Node G: Waveform Scan -->
+    <g transform="translate(50, 180)" filter="url(#shadow)">
+      <rect width="340" height="55" rx="8" fill="#2a3319" stroke="#d3f36b" stroke-width="2"/>
+      <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">FFmpeg RMS Waveform Scan</text>
+      <text x="170" y="42" text-anchor="middle" font-size="11" fill="#c3cca6">8 kHz Resample · astats LAVFI filter</text>
+    </g>
+
+    <!-- Node H: Sliding-Window Optimizer -->
+    <g transform="translate(50, 260)" filter="url(#shadow)">
+      <rect width="340" height="55" rx="8" fill="#2a3319" stroke="#d3f36b" stroke-width="2"/>
+      <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Sliding-Window Optimizer</text>
+      <text x="170" y="42" text-anchor="middle" font-size="11" fill="#c3cca6">Rolling sum of audio energy: O(N)</text>
+    </g>
+
+    <!-- Node I: Peak Action Timestamp -->
+    <g transform="translate(50, 335)" filter="url(#shadow)">
+      <rect width="340" height="45" rx="8" fill="#2a3319" stroke="#d3f36b" stroke-width="2"/>
+      <text x="170" y="22" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Peak Action Timestamp Found</text>
+      <text x="170" y="37" text-anchor="middle" font-size="10" font-weight="700" fill="#d3f36b">Output: HH:MM:SS (e.g. 00:04:15)</text>
+    </g>
+
+    <!-- Direct bypass label for OFF -->
+    <g transform="translate(540, 180)">
+      <rect width="250" height="80" rx="8" fill="#182015" stroke="#334027" stroke-width="1"/>
+      <text x="125" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#8d9585">Manual Timestamp</text>
+      <text x="125" y="50" text-anchor="middle" font-size="11" fill="#697162">Bypasses audio scan</text>
+      <text x="125" y="66" text-anchor="middle" font-size="10" fill="#697162">Uses user-supplied HH:MM:SS</text>
+    </g>
+
+    <!-- Internal Connectors in SCAN -->
+    <!-- From E to F (ON for link) -->
+    <path d="M 345 40 L 220 40 L 220 100" fill="none" stroke="#d3f36b" stroke-width="2" marker-end="url(#arrowLime)"/>
+    <rect x="250" y="28" width="45" height="18" rx="4" fill="#151d12"/>
+    <text x="272" y="41" text-anchor="middle" font-size="10" font-weight="700" fill="#d3f36b">ON</text>
+
+    <!-- From E to Bypass (OFF) -->
+    <path d="M 495 40 L 665 40 L 665 180" fill="none" stroke="#879b4d" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="560" y="28" width="45" height="18" rx="4" fill="#151d12"/>
+    <text x="582" y="41" text-anchor="middle" font-size="10" font-weight="700" fill="#879b4d">OFF</text>
+
+    <!-- F -> G -> H -> I -->
+    <line x1="220" y1="155" x2="220" y2="180" stroke="#d3f36b" stroke-width="2" marker-end="url(#arrowLime)"/>
+    <line x1="220" y1="235" x2="220" y2="260" stroke="#d3f36b" stroke-width="2" marker-end="url(#arrowLime)"/>
+    <line x1="220" y1="315" x2="220" y2="335" stroke="#d3f36b" stroke-width="2" marker-end="url(#arrowLime)"/>
+  </g>
+
+  <!-- Connectors from INGESTION to SCAN -->
+  <path d="M 260 345 L 260 380 L 440 380 L 440 435" fill="none" stroke="#879b4d" stroke-width="2"/>
+  <path d="M 700 345 L 700 380 L 520 380 L 520 435" fill="none" stroke="#879b4d" stroke-width="2"/>
+
+  <!-- ========================================== -->
+  <!-- SUBGRAPH 3: PRECISION SLICING -->
+  <!-- ========================================== -->
+  <g transform="translate(60, 845)">
+    <rect width="840" height="135" rx="14" fill="#131713" stroke="#333b2f" stroke-width="1.5" stroke-dasharray="6,4"/>
+    <rect x="20" y="-12" width="200" height="24" rx="6" fill="#1d241d" stroke="#52614b" stroke-width="1"/>
+    <text x="32" y="4" font-size="11" font-weight="700" fill="#abb2a5" letter-spacing="0.5">3. PRECISION SLICING</text>
+
+    <!-- Node J: yt-dlp Precision Slicing -->
+    <g transform="translate(30, 25)" filter="url(#shadow)">
+      <rect width="360" height="85" rx="8" fill="#222621" stroke="#4a5540" stroke-width="2"/>
+      <text x="180" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">yt-dlp Precision Slicing</text>
+      <text x="180" y="46" text-anchor="middle" font-size="11" font-family="monospace" fill="#d3f36b">--download-sections *start-end</text>
+      <text x="180" y="66" text-anchor="middle" font-size="10" fill="#8d9487">(No 4-hr download needed — fetches slice only)</text>
+    </g>
+
+    <!-- Node K: Local File Stream -->
+    <g transform="translate(450, 25)" filter="url(#shadow)">
+      <rect width="360" height="85" rx="8" fill="#222621" stroke="#4a5540" stroke-width="2"/>
+      <text x="180" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Local File Stream</text>
+      <text x="180" y="46" text-anchor="middle" font-size="11" font-family="monospace" fill="#abb2a5">-ss &lt;startTime&gt; -t &lt;duration&gt;</text>
+      <text x="180" y="66" text-anchor="middle" font-size="10" fill="#8d9487">Instantaneous seeking from uploaded source</text>
+    </g>
+  </g>
+
+  <!-- Connectors from SCAN to SLICING -->
+  <line x1="270" y1="800" x2="270" y2="870" stroke="#d3f36b" stroke-width="2" marker-end="url(#arrowLime)"/>
+  <path d="M 725 680 L 725 760 L 630 760 L 630 870" fill="none" stroke="#879b4d" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ========================================== -->
+  <!-- SUBGRAPH 4: 9:16 VERTICAL RENDER ENGINE -->
+  <!-- ========================================== -->
+  <g transform="translate(60, 1015)">
+    <rect width="840" height="375" rx="14" fill="#1b1216" stroke="#522b39" stroke-width="1.8"/>
+    <rect x="20" y="-12" width="280" height="24" rx="6" fill="#2d1620" stroke="#f38eac" stroke-width="1"/>
+    <text x="32" y="4" font-size="11" font-weight="700" fill="#f38eac" letter-spacing="0.5">4. 9:16 VERTICAL RENDER ENGINE</text>
+
+    <!-- Node L: Split Video Stream -->
+    <g transform="translate(260, 25)" filter="url(#shadow)">
+      <rect width="320" height="55" rx="8" fill="#332029" stroke="#f38eac" stroke-width="2"/>
+      <text x="160" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Split Video Stream</text>
+      <text x="160" y="42" text-anchor="middle" font-size="11" font-family="monospace" fill="#f38eac">[0:v] split=2 [bg][fg]</text>
+    </g>
+
+    <!-- Node M: 4x Faster Background Blur -->
+    <g transform="translate(30, 115)" filter="url(#shadow)">
+      <rect width="360" height="110" rx="8" fill="#332029" stroke="#f38eac" stroke-width="2"/>
+      <text x="180" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4x Faster Background Blur</text>
+      <text x="180" y="46" text-anchor="middle" font-size="11" fill="#e4b5c4">Downscale to 270x480</text>
+      <text x="180" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#f38eac">Boxblur=8:2 (High Speed)</text>
+      <text x="180" y="86" text-anchor="middle" font-size="11" fill="#e4b5c4">Upscale to 1080x1920 Canvas</text>
+      <text x="180" y="102" text-anchor="middle" font-size="9" fill="#9e7a87">Cuts render time from 10 min to 90 sec</text>
+    </g>
+
+    <!-- Node N: Centered Sharp Foreground -->
+    <g transform="translate(450, 115)" filter="url(#shadow)">
+      <rect width="360" height="110" rx="8" fill="#332029" stroke="#f38eac" stroke-width="2"/>
+      <text x="180" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Centered Sharp Foreground</text>
+      <text x="180" y="46" text-anchor="middle" font-size="11" font-family="monospace" fill="#f38eac">scale=1080:-2</text>
+      <text x="180" y="66" text-anchor="middle" font-size="11" fill="#e4b5c4">Preserves 16:9 pixel clarity</text>
+      <text x="180" y="86" text-anchor="middle" font-size="10" font-family="monospace" fill="#e4b5c4">overlay=(W-w)/2:(H-h)/2</text>
+    </g>
+
+    <!-- Node O: H.264 / AAC Encoding -->
+    <g transform="translate(240, 260)" filter="url(#shadow)">
+      <rect width="360" height="85" rx="8" fill="#332029" stroke="#f38eac" stroke-width="2"/>
+      <text x="180" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">H.264 / AAC Encoding</text>
+      <text x="180" y="46" text-anchor="middle" font-size="11" fill="#e4b5c4">preset: veryfast · CRF 23 · AAC 128k</text>
+      <text x="180" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#f38eac">-movflags +faststart</text>
+      <text x="180" y="80" text-anchor="middle" font-size="9" fill="#9e7a87">Immediate progressive web playback</text>
+    </g>
+
+    <!-- Connectors inside ENGINE -->
+    <!-- L to M -->
+    <path d="M 360 80 L 210 80 L 210 115" fill="none" stroke="#f38eac" stroke-width="2" marker-end="url(#arrowPink)"/>
+    <!-- L to N -->
+    <path d="M 480 80 L 630 80 L 630 115" fill="none" stroke="#f38eac" stroke-width="2" marker-end="url(#arrowPink)"/>
+    <!-- M to O -->
+    <path d="M 210 225 L 210 300 L 240 300" fill="none" stroke="#f38eac" stroke-width="2" marker-end="url(#arrowPink)"/>
+    <!-- N to O -->
+    <path d="M 630 225 L 630 300 L 600 300" fill="none" stroke="#f38eac" stroke-width="2" marker-end="url(#arrowPink)"/>
+  </g>
+
+  <!-- Connectors from SLICE to ENGINE -->
+  <path d="M 240 955 L 420 985 L 420 1040" fill="none" stroke="#879b4d" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 600 955 L 420 985 L 420 1040" fill="none" stroke="#879b4d" stroke-width="2"/>
+
+  <!-- ========================================== -->
+  <!-- SUBGRAPH 5: PURGE & DELIVERY -->
+  <!-- ========================================== -->
+  <g transform="translate(60, 1425)">
+    <rect width="840" height="315" rx="14" fill="#111c15" stroke="#2a4d36" stroke-width="1.8"/>
+    <rect x="20" y="-12" width="220" height="24" rx="6" fill="#1b2e21" stroke="#52c480" stroke-width="1"/>
+    <text x="32" y="4" font-size="11" font-weight="700" fill="#52c480" letter-spacing="0.5">5. PURGE &amp; DELIVERY</text>
+
+    <!-- Node P: Automated Storage Purge -->
+    <g transform="translate(240, 25)" filter="url(#shadow)">
+      <rect width="360" height="65" rx="8" fill="#1a2b22" stroke="#52c480" stroke-width="2"/>
+      <text x="180" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Automated Storage Purge</text>
+      <text x="180" y="44" text-anchor="middle" font-size="11" fill="#aee2c3">Unlink raw video &amp; audio from /uploads/</text>
+      <text x="180" y="58" text-anchor="middle" font-size="9" fill="#67977a">Zero disk bloat · Privacy guaranteed</text>
+    </g>
+
+    <!-- Node Q: HTTP Response -->
+    <g transform="translate(240, 120)" filter="url(#shadow)">
+      <rect width="360" height="75" rx="8" fill="#1a2b22" stroke="#52c480" stroke-width="2"/>
+      <text x="180" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">HTTP Response JSON</text>
+      <text x="180" y="44" text-anchor="middle" font-size="11" font-family="monospace" fill="#52c480">{ success, clipUrl, usedStartTime }</text>
+      <text x="180" y="62" text-anchor="middle" font-size="10" fill="#aee2c3">server.requestTimeout = 0 prevents socket drop</text>
+    </g>
+
+    <!-- Node R: Client UI Render -->
+    <g transform="translate(240, 225)" filter="url(#shadow)">
+      <rect width="360" height="65" rx="8" fill="#1a2b22" stroke="#52c480" stroke-width="2"/>
+      <text x="180" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Client UI Render</text>
+      <text x="180" y="44" text-anchor="middle" font-size="11" fill="#aee2c3">Live Video Player + Instant Download + Gallery</text>
+      <text x="180" y="58" text-anchor="middle" font-size="9" fill="#52c480">Feed-ready vertical MP4</text>
+    </g>
+
+    <!-- Connectors inside OUTPUT -->
+    <line x1="420" y1="90" x2="420" y2="120" stroke="#52c480" stroke-width="2" marker-end="url(#arrowGreen)"/>
+    <line x1="420" y1="195" x2="420" y2="225" stroke="#52c480" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  </g>
+
+  <!-- Connectors from ENGINE to OUTPUT -->
+  <line x1="480" y1="1360" x2="480" y2="1450" stroke="#f38eac" stroke-width="2" marker-end="url(#arrowPink)"/>
+</svg>

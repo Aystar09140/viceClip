@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101110" />
+  <title>ViceClip — GTA 6 Clip Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=7" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="ViceClip home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>vice<span class="brand-accent">clip</span></span>
+      </a>
+
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a class="nav-item active" href="#clipForm" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">◈</span>
+          <span>Clip studio</span>
+          <span class="nav-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="nav-item nav-muted" href="#recent">
+          <span class="nav-icon" aria-hidden="true">◷</span>
+          <span>Recent clips</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="game-card">
+          <span class="game-card-kicker">BUILT FOR</span>
+          <strong>Vice City<br />moments.</strong>
+          <span class="game-card-orb" aria-hidden="true"></span>
+          <span class="game-card-tag">GTA VI · 2026</span>
+        </div>
+        <div class="profile">
+          <div class="avatar" aria-hidden="true">VC</div>
+          <div class="profile-copy"><strong>Creator mode</strong><span>Local workspace</span></div>
+          <span class="profile-menu" aria-hidden="true">···</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-slash">/</span><strong>Clip studio</strong></div>
+        <div class="topbar-status"><span class="status-dot"></span> ALL SYSTEMS READY</div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT POST STARTS HERE</div>
+            <h1>Make the moment<br class="mobile-break" /> <span>vertical.</span></h1>
+            <p class="page-description">Turn your favorite GTA VI gameplay into a scroll-stopping short.</p>
+          </div>
+          <div class="format-chip"><span class="format-icon" aria-hidden="true">◈</span><span><strong>VICE STUDIO</strong><small>DYNAMIC FEED</small></span></div>
+        </section>
+
+        <div class="studio-grid">
+          <section class="editor-column" aria-label="Clip setup">
+            <form id="clipForm">
+              <div class="section-heading">
+                <div class="step-number">01</div>
+                <div><h2>Bring your footage</h2><p>Upload a video or paste a link to a clip.</p></div>
+              </div>
+
+              <div class="source-tabs" role="tablist" aria-label="Choose a video source">
+                <button type="button" class="source-tab active" id="uploadTab" role="tab" aria-selected="true" aria-controls="uploadPanel">Upload a file</button>
+                <button type="button" class="source-tab" id="linkTab" role="tab" aria-selected="false" aria-controls="linkPanel">Paste a link <span>NEW</span></button>
+              </div>
+
+              <div id="uploadPanel" role="tabpanel" aria-labelledby="uploadTab">
+                <label class="upload-zone" for="videoInput" id="uploadZone">
+                  <input type="file" id="videoInput" accept="video/*" />
+                  <span class="upload-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </span>
+                  <span class="upload-copy">
+                    <strong id="uploadTitle">Drop your gameplay here</strong>
+                    <span id="uploadHint">or <span class="browse-link">browse files</span> to upload</span>
+                    <span class="file-meta" id="fileDetails">MP4, MOV, or WebM <i>·</i> Up to 500 MB</span>
+                  </span>
+                  <span class="upload-plus" aria-hidden="true">+</span>
+                </label>
+              </div>
+              <div id="linkPanel" role="tabpanel" aria-labelledby="linkTab" hidden>
+                <label class="link-field-label" for="sourceUrl">VIDEO LINK</label>
+                <div class="input-wrap link-input-wrap">
+                  <span class="link-icon" aria-hidden="true">↗</span>
+                  <input type="url" id="sourceUrl" placeholder="YouTube video, Twitch Clip, or Kick Clip URL" autocomplete="url" />
+                </div>
+                <p class="link-note">Only use videos you own or have permission to clip. Links are downloaded temporarily and deleted after processing.</p>
+              </div>
+
+              <div class="section-heading settings-heading">
+                <div class="step-number">02</div>
+                <div><h2>Find your moment</h2><p>Choose the section you want to share.</p></div>
+              </div>
+
+              <div class="framing-presets-card">
+                <div class="field-topline">
+                  <span class="field-label" id="framingGroupLabel">FRAMING PRESET</span>
+                  <span class="field-sublabel" id="activeFramingDesc">Centered action with dynamic blurred bars</span>
+                </div>
+                <div class="preset-chips" role="radiogroup" aria-labelledby="framingGroupLabel">
+                  <button type="button" class="preset-chip active" data-preset="blur" role="radio" aria-checked="true">
+                    <span class="preset-icon" aria-hidden="true">⬚</span>
+                    <div class="preset-text">
+                      <strong>Center Blur</strong>
+                      <small>Blurred Bars</small>
+                    </div>
+                  </button>
+                  <button type="button" class="preset-chip" data-preset="crop" role="radio" aria-checked="false">
+                    <span class="preset-icon" aria-hidden="true">⛶</span>
+                    <div class="preset-text">
+                      <strong>Full Crop</strong>
+                      <small>Zero Bars</small>
+                    </div>
+                  </button>
+                  <button type="button" class="preset-chip" data-preset="split" role="radio" aria-checked="false">
+                    <span class="preset-icon" aria-hidden="true">◫</span>
+                    <div class="preset-text">
+                      <strong>Split Cam</strong>
+                      <small>Facecam + Game</small>
+                    </div>
+                  </button>
+                </div>
+                <input type="hidden" id="framingPreset" name="framing" value="blur" />
+              </div>
+
+              <div class="auto-highlight-card">
+                <label class="toggle-control" for="autoHighlight">
+                  <input type="checkbox" id="autoHighlight" checked />
+                  <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                  <div class="toggle-info">
+                    <div class="toggle-title">
+                      <strong>Auto-Highlight (AI Hype Finder)</strong>
+                      <span class="badge-ai">AI</span>
+                    </div>
+                    <span class="toggle-desc">Scans audio to pick the most exciting action window</span>
+                  </div>
+                </label>
+              </div>
+
+              <div class="auto-highlight-card audio-punch-card">
+                <label class="toggle-control" for="audioPunch">
+                  <input type="checkbox" id="audioPunch" checked />
+                  <span class="toggle-track punch-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+                  <div class="toggle-info">
+                    <div class="toggle-title">
+                      <strong>Audio Punch (Loudness Boost)</strong>
+                      <span class="badge-punch">EBU R128</span>
+                    </div>
+                    <span class="toggle-desc">Normalizes loudness to -14 LUFS for punchy, clear phone speakers</span>
+                  </div>
+                </label>
+              </div>
+
+              <div class="settings-card">
+                <div class="field" id="startTimeField">
+                  <label for="startTime">START TIME</label>
+                  <div class="input-wrap time-wrap">
+                    <span class="field-icon" aria-hidden="true">◷</span>
+                    <input type="text" id="startTime" value="00:00:00" inputmode="numeric" aria-describedby="startTimeHint" />
+                  </div>
+                  <span class="field-hint" id="startTimeHint">HH:MM:SS</span>
+                </div>
+                <div class="field">
+                  <label for="duration">CLIP LENGTH</label>
+                  <div class="input-wrap duration-wrap">
+                    <input type="number" id="duration" value="30" min="5" max="600" step="1" />
+                    <span class="duration-unit">SEC</span>
+                  </div>
+                  <span class="field-hint">5 seconds–10 minutes</span>
+                </div>
+              </div>
+
+              <button type="submit" id="submitBtn">
+                <span class="button-label">Create my clip</span>
+                <span class="button-arrow" aria-hidden="true">↗</span>
+              </button>
+              <p class="button-note"><span class="lock-icon" aria-hidden="true">⌑</span> Your footage is processed locally and removed after conversion.</p>
+            </form>
+
+            <div id="progressContainer" class="progress-container" hidden>
+              <div class="progress-header">
+                <span class="progress-title" id="progressTitle">Processing Gameplay</span>
+                <div class="progress-header-right">
+                  <span class="progress-percent" id="progressPercent">0%</span>
+                  <button type="button" id="cancelJobBtn" class="cancel-job-btn" hidden>Cancel</button>
+                </div>
+              </div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <div class="progress-subtext" id="progressSubtext">Initializing clip generation…</div>
+
+              <div class="stage-steps">
+                <div class="stage-step" id="stepFetch">
+                  <span class="step-dot"></span>
+                  <span class="step-name">Footage</span>
+                </div>
+                <div class="stage-step" id="stepScan">
+                  <span class="step-dot"></span>
+                  <span class="step-name">AI Hype</span>
+                </div>
+                <div class="stage-step" id="stepRender">
+                  <span class="step-dot"></span>
+                  <span class="step-name">Compositing</span>
+                </div>
+                <div class="stage-step" id="stepDone">
+                  <span class="step-dot"></span>
+                  <span class="step-name">Ready</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="status" role="status" aria-live="polite"></div>
+            <section id="result" aria-label="Your finished clip" hidden>
+              <div class="result-heading"><span class="result-check" aria-hidden="true">✓</span><div><h2>Your clip is ready</h2><p>Made for the vertical feed.</p></div></div>
+              <video id="previewVideo" controls playsinline></video>
+              <a id="downloadLink" class="download-btn" download="gta6-short.mp4"><span aria-hidden="true">↓</span> Download vertical clip</a>
+            </section>
+          </section>
+
+          <aside class="preview-column" aria-label="Output preview">
+            <div class="preview-card">
+              <div class="preview-topline"><span>OUTPUT PREVIEW</span><span class="preview-live" id="previewPresetBadge"><i></i> CENTER BLUR</span></div>
+              <div class="phone-stage">
+                <div class="phone-frame">
+                  <div class="phone-screen">
+                    <div class="screen-sun"></div>
+                    <div class="screen-skyline skyline-back"></div>
+                    <div class="screen-skyline skyline-front"></div>
+                    <div class="screen-road"></div>
+                    <div class="screen-glow"></div>
+                    <div class="screen-label"><span>YOUR GAMEPLAY</span><strong>New angle.<br />Same energy.</strong></div>
+                    <div class="screen-ui"><span id="phoneFramingLabel">CENTER BLUR</span><span>VICE CITY</span></div>
+                    <div class="screen-scanline"></div>
+                  </div>
+                </div>
+                <div class="stage-star star-one" aria-hidden="true">✳</div>
+                <div class="stage-star star-two" aria-hidden="true">✳</div>
+                <div class="stage-caption">BUILT FOR THE<br /><strong>FEED</strong></div>
+              </div>
+              <div class="preview-footer"><span class="footer-spark" aria-hidden="true">✳</span><span>Made to stop the scroll.</span><span class="footer-dots" aria-hidden="true">•••</span></div>
+            </div>
+            <div class="tip-card"><span class="tip-icon" aria-hidden="true">✦</span><p><strong>Creator tip</strong>Pick a moment with action at the center for the best vertical crop.</p></div>
+          </aside>
+        </div>
+        <section class="recent-section" id="recent" aria-labelledby="recentTitle">
+          <div class="recent-heading">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> YOUR CLIP LIBRARY</div>
+              <h2 id="recentTitle">Recent clips <span class="library-count-badge" id="libraryCountBadge" hidden>0</span></h2>
+              <p>Your finished vertical videos, ready to preview, share, or download.</p>
+            </div>
+            <button type="button" class="refresh-button" id="refreshClips"><span aria-hidden="true">↻</span> Refresh</button>
+          </div>
+          <div class="recent-list" id="recentList" aria-live="polite">
+            <p class="recent-message">Loading your clips…</p>
+          </div>
+        </section>
+        <footer class="page-footer"><span>VICECLIP STUDIO <i>·</i> MADE FOR THE MOMENT</span><span>LOCAL VIDEO PROCESSING</span></footer>
+      </div>
+    </main>
+  </div>
+  <script src="script.js?v=7"></script>
+</body>
+</html>
