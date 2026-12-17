@@ -12,14 +12,17 @@ const MIN_CLIP_DURATION = 5;
 const MAX_CLIP_DURATION = 600; // Up to 10 minutes
 const YT_DLP_PATH = process.env.YT_DLP_PATH || 'yt-dlp';
 
-// Facecam presets for Split Cam framing
-const CAM_W = 0.32, CAM_H = 0.38; // ~3:2 on a 16:9 source; tune to streamers' cam size
+// Facecam presets and dimensions for Split Cam framing
+const HIDE_CAM_IN_GAME = true;
+const TOP_H = 720;
+const BOTTOM_H = 1200;
+
 const CAM_REGIONS = {
-  tl: { x: 0, y: 0 },
-  tr: { x: 0.68, y: 0 },
-  bl: { x: 0, y: 0.62 },
-  br: { x: 0.68, y: 0.62 }
-}; 
+  tl: { x: 0, y: 0.40, w: 0.23, h: 0.25 }, // Default for current test streamer
+  tr: { x: 0.68, y: 0, w: 0.32, h: 0.38 },
+  bl: { x: 0, y: 0.62, w: 0.32, h: 0.38 },
+  br: { x: 0.68, y: 0.62, w: 0.32, h: 0.38 }
+};
 
 // Ensure folders exist
 const UPLOAD_DIR = path.join(__dirname, 'uploads');
@@ -638,6 +641,15 @@ function validateClipSettings(body) {
   const audioPunch = body.audioPunch === undefined ? true : (body.audioPunch === true || body.audioPunch === 'true');
   const framing = ['blur', 'crop', 'split'].includes(body.framing) ? body.framing : 'blur';
   const camPos = Object.hasOwn(CAM_REGIONS, body.camPos) ? body.camPos : 'tl';
+  let camBox = CAM_REGIONS[camPos] || CAM_REGIONS.tl;
+  if (body.camBox && typeof body.camBox === 'object') {
+    camBox = {
+      x: Math.max(0, Math.min(0.95, Number(body.camBox.x) || 0)),
+      y: Math.max(0, Math.min(0.95, Number(body.camBox.y) || 0)),
+      w: Math.max(0.05, Math.min(1, Number(body.camBox.w) || 0.23)),
+      h: Math.max(0.05, Math.min(1, Number(body.camBox.h) || 0.25))
+    };
+  }
 
   if (!/^\d{2}:[0-5]\d:[0-5]\d$/.test(startTime)) {
     throw new Error('Enter the start time in HH:MM:SS format.');
@@ -646,41 +658,107 @@ function validateClipSettings(body) {
     throw new Error(`Clip length must be between ${MIN_CLIP_DURATION} and ${MAX_CLIP_DURATION} seconds.`);
   }
 
-  return { startTime, duration: String(duration), autoHighlight, audioPunch, framing, camPos };
+  return { startTime, duration: String(duration), autoHighlight, audioPunch, framing, camPos, camBox };
+}
+
+function getVideoDimensions(inputPath) {
+  return new Promise((resolve) => {
+    const ffprobe = spawn('ffprobe', [
+      '-v', 'error',
+      '-select_streams', 'v:0',
+      '-show_entries', 'stream=width,height',
+      '-of', 'csv=s=x:p=0',
+      inputPath
+    ], { windowsHide: true });
+
+    let out = '';
+    ffprobe.stdout.on('data', (d) => { out += d.toString(); });
+    ffprobe.on('close', (code) => {
+      if (code === 0) {
+        const match = out.trim().match(/^(\d+)x(\d+)/);
+        if (match) {
+          resolve({ width: parseInt(match[1], 10), height: parseInt(match[2], 10) });
+          return;
+        }
+      }
+      resolve({ width: 1920, height: 1080 });
+    });
+    ffprobe.on('error', () => resolve({ width: 1920, height: 1080 }));
+  });
 }
 
 // Helper: Run FFmpeg to compose vertical video with dynamic framing presets, audio punch & live progress
-function processClipToVertical(inputPath, outputPath, startTime = '00:00:00', duration = '30', onProgress, audioPunch = true, framing = 'blur', camPos = 'tl', job = null) {
-  return new Promise((resolve, reject) => {
-    if (job?.cancelled) {
-      reject(new Error('Job cancelled by user.'));
-      return;
-    }
+async function processClipToVertical(inputPath, outputPath, startTime = '00:00:00', duration = '30', onProgress, audioPunch = true, framing = 'blur', camPos = 'tl', job = null, camBox = null) {
+  let filterComplex;
 
-    let filterComplex;
+  if (framing === 'crop') {
+    // Full Bleed Fill: Scale & crop center action to 1080x1920 edge-to-edge
+    filterComplex = '[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[v_out]';
+  } else if (framing === 'split') {
+    // Split Cam: Top 720px for facecam, bottom 1200px for gameplay with HUD preserved and cam hidden
+    const c = (camBox && typeof camBox === 'object') ? camBox : (CAM_REGIONS[camPos] || CAM_REGIONS.tl);
+    const camCrop = `crop=iw*${c.w}:ih*${c.h}:iw*${c.x}:ih*${c.y},scale=1080:${TOP_H}:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:${TOP_H}[cam_top]`;
 
-    if (framing === 'crop') {
-      // Full Bleed Fill: Scale & crop center action to 1080x1920 edge-to-edge
-      filterComplex = '[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[v_out]';
-    } else if (framing === 'split') {
-      // Split Cam: Top 720px for facecam/reaction, bottom 1200px for gameplay with HUD preserved
-      const c = CAM_REGIONS[camPos] || CAM_REGIONS.tl;
+    if (HIDE_CAM_IN_GAME) {
+      const { width: srcW, height: srcH } = await getVideoDimensions(inputPath);
+      const padX = 0.015, padY = 0.015;
+      const rawX = Math.max(0, Math.min(1, c.x - padX));
+      const rawY = Math.max(0, Math.min(1, c.y - padY));
+      const rawR = Math.max(0, Math.min(1, c.x + c.w + padX));
+      const rawB = Math.max(0, Math.min(1, c.y + c.h + padY));
+
+      const PX = Math.floor((rawX * srcW) / 2) * 2;
+      const PY = Math.floor((rawY * srcH) / 2) * 2;
+      let PW = Math.floor(((rawR - rawX) * srcW) / 2) * 2;
+      let PH = Math.floor(((rawB - rawY) * srcH) / 2) * 2;
+
+      if (PX + PW > srcW) PW = srcW - PX;
+      if (PY + PH > srcH) PH = srcH - PY;
+      PW = Math.max(2, Math.floor(PW / 2) * 2);
+      PH = Math.max(2, Math.floor(PH / 2) * 2);
+
+      // Replace facecam area on gameplay with dark glassmorphic VICE CLIP badge
+      const fontSize = Math.max(16, Math.round(PH * 0.16));
+      const badgeFilter = [
+        `drawbox=x=${PX}:y=${PY}:w=${PW}:h=${PH}:color=black@0.85:t=fill`,
+        `drawbox=x=${PX}:y=${PY}:w=${PW}:h=${PH}:color=0x22C55E@0.5:t=2`,
+        `drawtext=text='VICE CLIP':fontcolor=white:fontsize=${fontSize}:x=${PX}+((${PW}-text_w)/2):y=${PY}+((${PH}-text_h)/2):shadowcolor=black@0.8:shadowx=2:shadowy=2`
+      ].join(',');
+
       filterComplex = [
-        '[0:v]split=3[cam_in][gbg_in][gfg_in]',
-        `[cam_in]crop=iw*${CAM_W}:ih*${CAM_H}:iw*${c.x}:ih*${c.y},scale=1080:720:force_original_aspect_ratio=increase,crop=1080:720[cam_top]`,
-        '[gbg_in]scale=270:300:force_original_aspect_ratio=increase,crop=270:300,boxblur=8:2,scale=1080:1200[gbg]',
-        '[gfg_in]scale=1080:1200:force_original_aspect_ratio=decrease:force_divisible_by=2[gfg]',
+        '[0:v]split=2[cam_src][game_src]',
+        `[cam_src]${camCrop}`,
+        `[game_src]${badgeFilter}[game_clean]`,
+        '[game_clean]split=2[gbg_in][gfg_in]',
+        `[gbg_in]scale=270:300:force_original_aspect_ratio=increase,crop=270:300,boxblur=8:2,scale=1080:${BOTTOM_H}[gbg]`,
+        `[gfg_in]scale=1080:${BOTTOM_H}:force_original_aspect_ratio=decrease:force_divisible_by=2[gfg]`,
         '[gbg][gfg]overlay=(W-w)/2:(H-h)/2[game_bottom]',
         '[cam_top][game_bottom]vstack=inputs=2,format=yuv420p[v_out]'
       ].join(';');
     } else {
-      // Center Blur: Centered gameplay with 4x fast blurred gameplay background
       filterComplex = [
-        '[0:v]split=2[bg][fg]',
-        '[bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=8:2,scale=1080:1920[bg_blur]',
-        '[fg]scale=1080:1920:force_original_aspect_ratio=decrease:force_divisible_by=2[fg_scaled]',
-        '[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2[v_out]'
+        '[0:v]split=3[cam_in][gbg_in][gfg_in]',
+        `[cam_in]${camCrop}`,
+        `[gbg_in]scale=270:300:force_original_aspect_ratio=increase,crop=270:300,boxblur=8:2,scale=1080:${BOTTOM_H}[gbg]`,
+        `[gfg_in]scale=1080:${BOTTOM_H}:force_original_aspect_ratio=decrease:force_divisible_by=2[gfg]`,
+        '[gbg][gfg]overlay=(W-w)/2:(H-h)/2[game_bottom]',
+        '[cam_top][game_bottom]vstack=inputs=2,format=yuv420p[v_out]'
       ].join(';');
+    }
+  } else {
+    // Center Blur: Centered gameplay with 4x fast blurred gameplay background
+    filterComplex = [
+      '[0:v]split=2[bg][fg]',
+      '[bg]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=8:2,scale=1080:1920[bg_blur]',
+      '[fg]scale=1080:1920:force_original_aspect_ratio=decrease:force_divisible_by=2[fg_scaled]',
+      '[bg_blur][fg_scaled]overlay=(W-w)/2:(H-h)/2[v_out]'
+    ].join(';');
+  }
+
+  return new Promise((resolve, reject) => {
+    if (job?.cancelled) {
+      reject(new Error('Job cancelled by user.'));
+      return;
     }
 
     const args = [
@@ -821,7 +899,7 @@ app.post('/api/clip', upload.single('video'), async (req, res) => {
             title: 'Rendering 9:16 Vertical Video',
             message: `Encoding frame (${Math.round(curSec)}s / ${Math.round(totalSec)}s) at 1080x1920…`
           });
-        }, settings.audioPunch, settings.framing, settings.camPos, job);
+        }, settings.audioPunch, settings.framing, settings.camPos, job, settings.camBox);
       } finally {
         releaseRenderSlot();
       }
@@ -951,7 +1029,7 @@ app.post('/api/clip-from-url', async (req, res) => {
             title: 'Rendering 9:16 Vertical Video',
             message: `Encoding frame (${Math.round(curSec)}s / ${Math.round(totalSec)}s) at 1080x1920…`
           });
-        }, settings.audioPunch, settings.framing, settings.camPos, job);
+        }, settings.audioPunch, settings.framing, settings.camPos, job, settings.camBox);
       } finally {
         releaseRenderSlot();
       }
